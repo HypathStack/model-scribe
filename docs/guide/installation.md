@@ -3,12 +3,7 @@
 ## Requirements
 
 - PHP 8.3 or later
-- Laravel 12 or 13
-
-::: warning Laravel 11
-`composer.json` allows Laravel 11, but the trait fails there with
-`Call to undefined method ...::whenBooted()`.
-:::
+- Laravel 11, 12 or 13
 
 ## Install
 

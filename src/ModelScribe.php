@@ -2,8 +2,10 @@
 
 namespace HypathBel\ModelScribe;
 
+use Closure;
 use HypathBel\ModelScribe\DTOs\LogEntry;
 use HypathBel\ModelScribe\Enums\ScribeEvent;
+use HypathBel\ModelScribe\Support\Batch;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -12,7 +14,10 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ModelScribe
 {
-    public function __construct(protected DriverManager $manager) {}
+    public function __construct(
+        protected DriverManager $manager,
+        protected Batch $batch = new Batch,
+    ) {}
 
     /**
      * Manually log an arbitrary event — useful outside of Eloquent observers.
@@ -39,9 +44,18 @@ class ModelScribe
             causer: $causer,
             properties: $properties,
             tags: $tags,
+            batchUuid: $this->batch->uuid(),
         );
 
         $this->manager->driver($driver)->log($entry);
+    }
+
+    /**
+     * Give every entry logged inside the callback the same batch UUID.
+     */
+    public function batch(Closure $callback): mixed
+    {
+        return $this->batch->run($callback);
     }
 
     /**

@@ -18,7 +18,7 @@ Unlike other packages, ModelScribe excels at **multi-table routing**, allowing y
 - **Deep Diffing**: Records `old` vs `new` attributes automatically.
 - **Customizable Retention**: Choose between `permanent`, `days`-based, or `rotating` (keep N records per table).
 - **Rich Context**: Automatically captures URL, IP Address, User Agent, and the authenticated "causer".
-- **Batching**: Group related operations with a unique `batch_uuid`.
+- **Batching**: Group related operations with a shared `batch_uuid`.
 - **Developer Friendly**: Clean API, Facades, and a prune command.
 
 ---
@@ -139,6 +139,24 @@ ModelScribe::log(
     tags: ['export']
 );
 ```
+
+---
+
+### 4. Batching
+
+Every entry logged inside the callback shares one `batch_uuid`.
+
+```php
+ModelScribe::batch(function () use ($order) {
+    $order->update(['status' => 'shipped']);
+    $order->shipment()->create(['carrier' => 'DHL']);
+});
+```
+
+### 5. Hidden Attributes
+
+Attributes in a model's `$hidden` array are not recorded unless you list them in
+`$auditAttributes`.
 
 ---
 

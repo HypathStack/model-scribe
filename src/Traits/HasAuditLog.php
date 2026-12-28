@@ -51,9 +51,17 @@ trait HasAuditLog
 
     public static function bootHasAuditLog(): void
     {
-        static::whenBooted(function (): void {
+        $observe = function (): void {
             static::observe(ModelScribeObserver::class);
-        });
+        };
+
+        // Newer Laravel versions forbid instantiating a model while it boots
+        // and provide whenBooted(). Laravel 11 does not have it.
+        if (method_exists(static::class, 'whenBooted')) {
+            static::whenBooted($observe);
+        } else {
+            $observe();
+        }
     }
 
     // ── Accessors for the observer ───────────────────────────────────────────

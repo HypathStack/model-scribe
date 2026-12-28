@@ -12,10 +12,15 @@ class Product extends Model
 
 By default `created`, `updated` and `deleted` are recorded.
 
-::: danger Sensitive attributes
-Every attribute is stored, **including those in `$hidden`** such as password
-hashes and tokens. On models that hold secrets, list the attributes you want in
-`$auditAttributes`.
+## Hidden attributes
+
+Attributes in `$hidden`, such as password hashes and tokens, are not recorded.
+An update that changes only hidden attributes is still logged, with empty
+values. To record a hidden attribute on purpose, list it in `$auditAttributes`.
+
+::: warning Upgrading
+Earlier versions recorded hidden attributes. Check your existing log tables and
+log files for stored secrets.
 :::
 
 ## Options
@@ -65,3 +70,17 @@ protected array $auditEvents = ['created', 'updated', 'deleted', 'restored'];
 
 Each entry also stores the authenticated user (`causer`), the model
 (`subject`), tags, and the request URL, IP address and user agent.
+
+## Batching
+
+Every entry logged inside the callback shares one `batch_uuid`, including manual
+entries. Nested batches join the outer one.
+
+```php
+ModelScribe::batch(function () use ($order) {
+    $order->update(['status' => 'shipped']);
+    ModelScribe::log(event: 'custom', description: 'Shipment notified');
+});
+```
+
+A batch does not extend to queued jobs dispatched from inside it.

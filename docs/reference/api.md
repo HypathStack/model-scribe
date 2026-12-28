@@ -5,6 +5,7 @@
 | Method | Returns |
 |---|---|
 | `log($event, $logName = 'default', $description = null, $subject = null, $causer = null, $properties = [], $tags = [], $driver = null)` | `void` |
+| `batch(Closure $callback)` | the callback's result |
 | `prune(?string $driver = null)` | `int`, records deleted |
 | `getDriverManager()` | `DriverManager` |
 
