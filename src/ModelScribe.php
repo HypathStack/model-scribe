@@ -47,7 +47,7 @@ class ModelScribe
             batchUuid: $this->batch->uuid(),
         );
 
-        $this->manager->driver($driver)->log($entry);
+        $this->manager->write($driver, $entry);
     }
 
     /**

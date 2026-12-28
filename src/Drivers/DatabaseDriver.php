@@ -77,9 +77,31 @@ class DatabaseDriver implements DriverInterface
                 'batch_uuid' => $entry->batchUuid,
                 'url' => $entry->url,
                 'ip_address' => $entry->ipAddress,
-                'user_agent' => $entry->userAgent,
-            ])->save();
+                'user_agent' => $entry->userAgent === null
+                    ? null
+                    : mb_substr(mb_scrub($entry->userAgent), 0, 255),
+            ]);
+
+            $this->save($model);
         }
+    }
+
+    /**
+     * Inside a transaction, write behind a savepoint. A failed insert would
+     * otherwise abort the whole transaction on PostgreSQL.
+     */
+    protected function save(ScribeLog $model): void
+    {
+        $connection = $model->getConnection();
+
+        // PDO is checked too: DDL on MySQL commits behind Laravel's back.
+        if ($connection->transactionLevel() > 0 && $connection->getPdo()->inTransaction()) {
+            $connection->transaction(fn () => $model->save());
+
+            return;
+        }
+
+        $model->save();
     }
 
     public function prune(): int

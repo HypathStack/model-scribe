@@ -16,7 +16,10 @@ class ModelScribeServiceProvider extends PackageServiceProvider
         $package
             ->name('model-scribe')
             ->hasConfigFile()
-            ->hasMigration('create_model_scribe_logs_table')
+            ->hasMigrations([
+                'create_model_scribe_logs_table',
+                'upgrade_model_scribe_logs_table',
+            ])
             ->hasCommands([
                 PruneLogsCommand::class,
                 MakeScribeTableCommand::class,

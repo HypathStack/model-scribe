@@ -20,10 +20,15 @@ return new class extends Migration
             $table->text('description')->nullable();
 
             // 👤 CAUSER (who acted — typically the authenticated user)
-            $table->nullableMorphs('causer');   // causer_id, causer_type
+            // String ids hold integer, UUID and ULID keys alike.
+            $table->string('causer_type')->nullable();
+            $table->string('causer_id')->nullable();
+            $table->index(['causer_type', 'causer_id']);
 
             // 📦 SUBJECT (the Eloquent model that was affected)
-            $table->nullableMorphs('subject');  // subject_id, subject_type
+            $table->string('subject_type')->nullable();
+            $table->string('subject_id')->nullable();
+            $table->index(['subject_type', 'subject_id']);
 
             // 🔄 CHANGES (old + new attribute values)
             $table->json('properties')->nullable();
@@ -41,8 +46,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Optimised indices (subject/causer morph indexes are already
-            // created by nullableMorphs, so only index the remaining columns).
             $table->index('log_name');
             $table->index('event');
             $table->index('batch_uuid');

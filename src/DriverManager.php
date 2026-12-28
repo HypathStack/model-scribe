@@ -6,10 +6,16 @@ use HypathBel\ModelScribe\Contracts\DriverInterface;
 use HypathBel\ModelScribe\Drivers\DatabaseDriver;
 use HypathBel\ModelScribe\Drivers\FileDriver;
 use HypathBel\ModelScribe\Drivers\StackDriver;
+use HypathBel\ModelScribe\DTOs\LogEntry;
+use Illuminate\Database\DeadlockException;
+use Illuminate\Database\DetectsConcurrencyErrors;
 use InvalidArgumentException;
+use Throwable;
 
 class DriverManager
 {
+    use DetectsConcurrencyErrors;
+
     /** @var array<string, DriverInterface> */
     protected array $resolved = [];
 
@@ -22,6 +28,26 @@ class DriverManager
         }
 
         return $this->resolved[$name] = $this->make($name);
+    }
+
+    /**
+     * Send an entry to a driver. Failures are reported instead of thrown, so
+     * auditing does not break the request, unless throw_on_error is enabled.
+     */
+    public function write(?string $name, LogEntry $entry): void
+    {
+        try {
+            $this->driver($name)->log($entry);
+        } catch (Throwable $e) {
+            // A deadlock rolls back the caller's transaction: never hide it.
+            if (config('model-scribe.throw_on_error', false)
+                || $e instanceof DeadlockException
+                || $this->causedByConcurrencyError($e)) {
+                throw $e;
+            }
+
+            report($e);
+        }
     }
 
     protected function make(string $name): DriverInterface
