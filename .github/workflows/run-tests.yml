@@ -69,3 +69,60 @@ jobs:
 
       - name: Execute tests
         run: vendor/bin/pest --ci
+
+  databases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - driver: mysql
+            port: 3306
+            username: root
+          - driver: pgsql
+            port: 5432
+            username: postgres
+
+    name: ${{ matrix.driver }}
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: scribe
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ppassword"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+      pgsql:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: scribe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, pdo_pgsql, pdo_sqlite
+          coverage: none
+
+      - uses: ramsey/composer-install@v4
+
+      - run: vendor/bin/pest --ci
+        env:
+          DB_DRIVER: ${{ matrix.driver }}
+          DB_PORT: ${{ matrix.port }}
+          DB_DATABASE: scribe
+          DB_USERNAME: ${{ matrix.username }}
+          DB_PASSWORD: password

@@ -76,7 +76,7 @@ class ModelScribeObserver
 
         $logName = $this->resolveLogName($model);
         $driverName = $model->getAuditDriver();
-        $this->manager->driver($driverName)->log($entry->withLogName($logName));
+        $this->manager->write($driverName, $entry->withLogName($logName));
     }
 
     /**

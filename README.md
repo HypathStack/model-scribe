@@ -46,6 +46,21 @@ php artisan migrate
 
 ---
 
+## ⬆️ Upgrading from v1.0.0
+
+```bash
+php artisan vendor:publish --tag="model-scribe-migrations"
+php artisan migrate
+```
+
+This turns `causer_id` and `subject_id` into strings in every configured table,
+so UUID and ULID keys work. It can lock large tables while it runs.
+
+Logs written by v1.0.0 may contain `$hidden` attributes such as password hashes.
+Upgrading does not remove them.
+
+---
+
 ## ⚙️ Configuration
 
 The `config/model-scribe.php` file allows you to define your drivers and their behavior.
@@ -157,6 +172,13 @@ ModelScribe::batch(function () use ($order) {
 
 Attributes in a model's `$hidden` array are not recorded unless you list them in
 `$auditAttributes`.
+
+---
+
+### 6. Audit Failures
+
+A failed audit write is reported to your exception handler and the request
+carries on. To throw instead, set `MODEL_SCRIBE_THROW_ON_ERROR=true`.
 
 ---
 

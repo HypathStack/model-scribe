@@ -58,13 +58,13 @@ class ScribeLog extends Model
     public function scopeForSubject($query, Model $subject)
     {
         return $query->where('subject_type', get_class($subject))
-            ->where('subject_id', $subject->getKey());
+            ->where('subject_id', (string) $subject->getKey());
     }
 
     public function scopeForCauser($query, Model $causer)
     {
         return $query->where('causer_type', get_class($causer))
-            ->where('causer_id', $causer->getKey());
+            ->where('causer_id', (string) $causer->getKey());
     }
 
     public function scopeForEvent($query, string $event)

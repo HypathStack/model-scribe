@@ -23,6 +23,14 @@ Sends each entry to several drivers.
 ],
 ```
 
+## When a write fails
+
+The error is reported to your exception handler and the request carries on, so
+that entry is lost. If an operation must not succeed without its audit record,
+set `MODEL_SCRIBE_THROW_ON_ERROR=true` and wrap it in a database transaction.
+Deadlocks are always thrown. In a `stack`, one failing driver does not stop the
+others.
+
 ## Custom drivers
 
 No webhook or Elasticsearch driver is included. Implement `DriverInterface` to

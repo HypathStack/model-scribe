@@ -13,6 +13,7 @@ Published to `config/model-scribe.php`.
 | `drivers.database.retention.keep` | `MODEL_SCRIBE_RETENTION_KEEP` | `500` |
 | `drivers.file.channel` | `MODEL_SCRIBE_LOG_CHANNEL` | `daily` |
 | `drivers.stack.drivers` | | `['database', 'file']` |
+| `throw_on_error` | `MODEL_SCRIBE_THROW_ON_ERROR` | `false` |
 | `capture_request_context` | | `true` |
 | `auth_guard` | | `null` (default guard) |
 | `guard_stores` | | `[]` |

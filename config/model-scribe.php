@@ -103,6 +103,9 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    // false: report audit failures and carry on. true: throw them.
+    'throw_on_error' => env('MODEL_SCRIBE_THROW_ON_ERROR', false),
+
     // Capture request context (URL, IP, User-Agent) for every log entry.
     'capture_request_context' => true,
 
