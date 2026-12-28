@@ -4,6 +4,9 @@ hero:
   name: ModelScribe
   text: Audit logs for Laravel
   tagline: Record changes to your Eloquent models and send them to a database, a log channel, or your own driver.
+  image:
+    src: /logo-full.png
+    alt: ModelScribe
   actions:
     - theme: brand
       text: Get started

@@ -8,7 +8,12 @@ export default defineConfig({
   lang: 'en-US',
   base: '/model-scribe/',
   lastUpdated: true,
+  head: [
+    ['link', { rel: 'icon', href: '/model-scribe/favicon.ico', sizes: 'any' }],
+    ['link', { rel: 'apple-touch-icon', href: '/model-scribe/apple-touch-icon.png' }],
+  ],
   themeConfig: {
+    logo: { src: '/logo.png', alt: 'ModelScribe logo' },
     search: { provider: 'local' },
     nav: [
       { text: 'Guide', link: '/guide/installation' },
