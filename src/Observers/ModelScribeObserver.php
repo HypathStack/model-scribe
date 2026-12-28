@@ -5,6 +5,7 @@ namespace HypathBel\ModelScribe\Observers;
 use HypathBel\ModelScribe\DriverManager;
 use HypathBel\ModelScribe\DTOs\LogEntry;
 use HypathBel\ModelScribe\Enums\ScribeEvent;
+use HypathBel\ModelScribe\Support\Batch;
 use HypathBel\ModelScribe\Traits\HasAuditLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -12,7 +13,10 @@ use Illuminate\Support\Facades\Auth;
 
 class ModelScribeObserver
 {
-    public function __construct(protected DriverManager $manager) {}
+    public function __construct(
+        protected DriverManager $manager,
+        protected Batch $batch,
+    ) {}
 
     // ── Eloquent hooks ───────────────────────────────────────────────────────
 
@@ -67,6 +71,7 @@ class ModelScribeObserver
             url: $url,
             ipAddress: $ipAddress,
             userAgent: $userAgent,
+            batchUuid: $this->batch->uuid(),
         );
 
         $logName = $this->resolveLogName($model);
@@ -99,36 +104,37 @@ class ModelScribeObserver
         $auditable = $model->getAuditableAttributes($event->value);
 
         if ($event === ScribeEvent::Updated) {
-            $dirty = $model->getDirty();
+            $new = $this->auditable($model, $model->getDirty(), $auditable);
             $old = [];
-            $new = [];
 
-            foreach ($dirty as $key => $newValue) {
-                if ($auditable !== null && ! in_array($key, $auditable, true)) {
-                    continue;
-                }
-
+            foreach (array_keys($new) as $key) {
                 $old[$key] = $model->getOriginal($key);
-                $new[$key] = $newValue;
             }
 
             return ['old' => $old, 'attributes' => $new];
         }
 
-        if ($event === ScribeEvent::Deleted) {
-            $attrs = $auditable
-                ? array_intersect_key($model->getAttributes(), array_flip($auditable))
-                : $model->getAttributes();
+        $attrs = $this->auditable($model, $model->getAttributes(), $auditable);
 
+        if ($event === ScribeEvent::Deleted) {
             return ['old' => $attrs, 'attributes' => []];
         }
 
         // Created / Restored
-        $attrs = $auditable
-            ? array_intersect_key($model->getAttributes(), array_flip($auditable))
-            : $model->getAttributes();
-
         return ['old' => [], 'attributes' => $attrs];
+    }
+
+    /**
+     * Keep the listed attributes. Without a list, keep everything except the
+     * model's $hidden attributes, so secrets are only stored on request.
+     *
+     * @param  string[]|null  $auditable
+     */
+    protected function auditable(Model $model, array $attributes, ?array $auditable): array
+    {
+        return $auditable === null
+            ? array_diff_key($attributes, array_flip($model->getHidden()))
+            : array_intersect_key($attributes, array_flip($auditable));
     }
 
     protected function resolveCauser(): ?Model
